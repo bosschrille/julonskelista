@@ -70,6 +70,9 @@ h3{margin:0;font-size:17px;line-height:1.3}
 .buy{align-self:flex-start;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:var(--pine);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
 .buy:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.kid{cursor:pointer}
+.whosel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.whosel select{font:600 14px Nunito;min-height:36px;padding:0 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .price{display:flex;align-items:center;gap:4px;font-weight:700}
 .price input{width:84px;font:700 16px Nunito;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:right}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-inline-start:auto}
@@ -232,14 +235,14 @@ function cardAdult(t,fresh){
  const bought=t.status==="kopt"?`<span class="bought">Köpt${t.bought_by?" av "+esc(t.bought_by):""}</span>`:"";
  return `<article class="card ${esc(t.status)}${fresh}" data-id="${esc(t.id)}">
   <button class="del" data-del aria-label="Ta bort">×</button>
-  <div class="top"><button class="kid ${esc(t.kid)}" data-kid title="Byt person">${esc(t.kid)}</button>${t.age?`<span class="age">${esc(t.age)}</span>`:""}${t.source==="barn"?`<span class="src">Barnens önskan</span>`:""}${warn}${bought}</div>
+  <div class="top"><button class="kid ${esc(t.kid)}" data-pill="${esc(t.kid)}" title="Visa bara ${esc(t.kid)}">${esc(t.kid)}</button>${t.age?`<span class="age">${esc(t.age)}</span>`:""}${t.source==="barn"?`<span class="src">Barnens önskan</span>`:""}${warn}${bought}</div>
   <h3>${esc(t.name)}</h3>${t.note?`<p class="note">${esc(t.note)}</p>`:""}
   ${t.deal?`<p class="deal">${esc(t.deal)}</p>`:""}${/^https:\/\//.test(t.url||"")?`<a class="buy" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.shop||"Öppna")} ↗</a>`:""}
-  <div class="foot"><label class="price"><input data-price value="${t.price==null?"":esc(String(t.price).replace(".",","))}" placeholder="?" inputmode="decimal" aria-label="Pris"> kr</label>
+  <div class="foot"><label class="whosel">Vem?<select data-who aria-label="Vem önskar">${KIDS.map(k=>`<option${k===t.kid?" selected":""}>${k}</option>`).join("")}</select></label><label class="price"><input data-price value="${t.price==null?"":esc(String(t.price).replace(".",","))}" placeholder="?" inputmode="decimal" aria-label="Pris"> kr</label>
   <div class="seg" role="group" aria-label="Status">${ST.map(([s,l])=>`<button data-s="${s}" aria-pressed="${t.status===s}">${l}</button>`).join("")}</div></div>
  </article>`}
 function cardKid(t,fresh){
- return `<article class="card${fresh}" data-id="${esc(t.id)}"><div class="top"><span class="kid ${esc(t.kid)}" style="display:inline-flex;align-items:center">${esc(t.kid)}</span></div><h3>${esc(t.name)}</h3></article>`}
+ return `<article class="card${fresh}" data-id="${esc(t.id)}"><div class="top"><button class="kid ${esc(t.kid)}" data-pill="${esc(t.kid)}" title="Visa bara ${esc(t.kid)}">${esc(t.kid)}</button></div><h3>${esc(t.name)}</h3></article>`}
 function render(){
  const vis=items.filter(t=>(kidF==="Alla"||t.kid===kidF)&&(!adult?true:(stF==="alla"?t.status!=="stryk":stF==="ledigt"?(t.status==="onskad"||t.status==="kanske"):t.status===stF)))
   .sort((a,b)=>(KORD[a.kid]??9)-(KORD[b.kid]??9)||(a.order??0)-(b.order??0));
@@ -297,6 +300,7 @@ async function save(t,patch,btn){
 }
 
 /* events */
+function setKidF(k,scroll){kidF=k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===kidF));render();if(scroll)$("list").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
 const me=$("me");try{me.value=localStorage.getItem("jul-namn")||""}catch(_){}
 me.addEventListener("change",()=>{try{localStorage.setItem("jul-namn",me.value.trim())}catch(_){}});
 const base=location.origin+location.pathname;
@@ -309,7 +313,9 @@ document.addEventListener("click",e=>{
  if(chip){if(chip.dataset.k){kidF=chip.dataset.k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b===chip))}
   else{stF=chip.dataset.f;document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===chip))}render();return}
  const sock=e.target.closest("[data-sock]");
- if(sock){const k=sock.dataset.sock;kidF=kidF===k?"Alla":k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===kidF));bumpSock(k);render();$("list").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});return}
+ if(sock){const k=sock.dataset.sock;bumpSock(k);setKidF(kidF===k?"Alla":k,true);return}
+ const pill=e.target.closest("[data-pill]");
+ if(pill){const k=pill.dataset.pill;setKidF(kidF===k?"Alla":k,true);return}
  if(!adult)return;
  const card=e.target.closest(".card");if(!card)return;const id=card.dataset.id,t=items.find(x=>x.id===id);if(!t)return;
  const sb=e.target.closest("[data-s]");
@@ -318,13 +324,15 @@ document.addEventListener("click",e=>{
   if(s==="kopt"){burst(sb,22);bumpSock(t.kid)}
   try{localStorage.setItem("jul-namn",who)}catch(_){}
   save(t,s==="kopt"?{status:s,bought_by:who}:{status:s},sb);return}
- if(e.target.closest("[data-kid]")){const order=["Teodor","Tilde","Båda","Oklart"];save(t,{kid:order[(order.indexOf(t.kid)+1)%4]});return}
- const del=e.target.closest("[data-del]");
+  const del=e.target.closest("[data-del]");
  if(del){if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Ta bort?";setTimeout(()=>{if(del.isConnected){del.classList.remove("sure");del.textContent="×"}},3000);return}
   items=items.filter(x=>x.id!==id);render();busy++;rpc("jul_delete",{p_code:code,p_id:id}).catch(e=>toast(errText(e))).finally(()=>{busy--;load()})}
 });
 document.addEventListener("keydown",e=>{const s=e.target.closest&&e.target.closest("[data-sock]");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{
+ const w=e.target.closest("[data-who]");
+ if(w&&adult){const t=items.find(x=>x.id===w.closest(".card").dataset.id);if(!t||w.value===t.kid)return;const to=w.value;
+  save(t,{kid:to});if(kidF!=="Alla"&&kidF!==to)toast("Flyttad till "+to);return}
  const p=e.target.closest("[data-price]");if(!p||!adult)return;const id=p.closest(".card").dataset.id,t=items.find(x=>x.id===id);
  const v=p.value.trim().replace(/\s/g,"").replace(",",".");const n=v===""?null:Number(v);
  if(n!==null&&(!isFinite(n)||n<0)){p.value=t.price??"";return}if(n===t.price)return;save(t,{price:n==null?"":n});
