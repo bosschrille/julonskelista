@@ -1,6 +1,6 @@
 # Julönskelistan
 
-Teodors och Tildes önskelista. Statisk sida (GitHub Pages) mot ett gratisprojekt i Supabase.
+Theodors och Thildes önskelista. Statisk sida (GitHub Pages) mot ett gratisprojekt i Supabase.
 
 - **Barnlänk:** sidan utan något efter `#`. Visar önskningar och låter barnen lägga till nya. Inga priser, ingen status, inget om vem som köpt.
 - **Vuxenlänk:** sidan med `#vuxen=<familjekod>`. Bocka av, skriv vem som köpt, ändra pris, ta bort.
