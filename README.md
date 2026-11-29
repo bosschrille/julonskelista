@@ -9,3 +9,10 @@ Familjekoden finns bara som saltad hash i databasen. Tabellerna ligger i ett sch
 Den publika nyckeln i `index.html` är en publishable key och får ligga öppet – den ger bara tillgång till de funktionerna.
 
 `.github/workflows/keepalive.yml` pingar databasen en gång per dygn så att gratisprojektet inte pausas.
+
+## Tre länkar
+- **Föräldralänk** (`#vuxen=<föräldrakod>`): ser allt, även vem som köpt vad. Inställningar för barn och länkar.
+- **Släktlänk** (`#vuxen=<släktkod>`): köpta saker försvinner för alla utom den som köpt (känns igen per enhet). Ingen ser vem som köpt.
+- **Barnlänk**: bara önskningarna.
+
+Databasändringar ligger i `supabase/migrering-*.sql`. Koderna sätts separat och finns aldrig i repot.

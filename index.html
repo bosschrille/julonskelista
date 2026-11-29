@@ -60,7 +60,6 @@ h1{font:800 clamp(34px,5.4vw,56px)/1.05 Grandstander,Nunito,sans-serif;margin:0 
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kid{font:700 14px Nunito,sans-serif;min-height:34px;border-radius:999px;border:0;padding:0 10px;color:#fff;background:#6b7b74}
-.kid.Theodor{background:#2563b8}.kid.Thilde{background:#c0397f}.kid.Båda{background:#7a4fc0}
 .age{font-size:13px;color:var(--muted)}
 .warn{font-size:13px;font-weight:700;color:var(--red)}
 .bought{margin-inline-start:auto;font:800 13px Nunito;color:#8a5f00;background:#fff1c9;border-radius:999px;padding:3px 10px}
@@ -71,6 +70,20 @@ h3{margin:0;font-size:17px;line-height:1.3}
 .buy:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 .kid{cursor:pointer}
+.pic{display:block;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--chip);cursor:zoom-in}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
+.pic img.ok{opacity:1}
+.imgbtns{display:flex;gap:6px;flex-wrap:wrap}
+.sm{font:700 13px Nunito;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.sm.sure{background:var(--red);color:#fff;border-color:var(--red)}
+.sm input{display:none}
+.sm.busy{opacity:.6;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(5,15,11,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+form .fpic{grid-column:1/-1}
+.fpic{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+.fpic input{font:14px Nunito;min-height:44px;padding:8px 0;border:0;background:transparent;color:var(--ink)}
 .whosel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .whosel select{font:600 14px Nunito;min-height:36px;padding:0 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .price{display:flex;align-items:center;gap:4px;font-weight:700}
@@ -105,6 +118,19 @@ h2{font:800 24px/1.2 Grandstander,sans-serif;margin:30px 0 0}
 body.kids form{grid-template-columns:2fr 1fr auto}
 .bar .filt{display:contents}
 body.kids .adultonly{display:none}
+body.rel .parentonly,body.kids .parentonly{display:none}
+.pricetxt{font-weight:800;font-size:15px}
+.buyme{min-height:42px;font-size:15px;margin-inline-start:auto;padding:0 18px}
+.undo{margin-inline-start:auto}
+.settings{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.settings[hidden]{display:none}
+.settings h3{margin:14px 0 4px;font-size:16px}
+.krow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.krow input{font:16px Nunito;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.krow .kn{width:170px}.krow .ka{width:84px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.lrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;font-size:14px}
+.lrow span{flex:1;min-width:200px;color:var(--muted)}.lrow b{color:var(--ink)}
 body.kids .card{gap:6px}
 </style>
 </head>
@@ -114,7 +140,7 @@ body.kids .card{gap:6px}
  <div class="heroin">
   <div>
    <h1>Julönskelistan</h1>
-   <p class="lede" id="lede">Theodors och Thildes önskningar på ett ställe.</p>
+   <p class="lede" id="lede">Våra önskningar inför jul.</p>
    <div class="count"><b id="days">–</b><span id="daysTxt">dagar kvar till julafton</span></div>
   </div>
   <div class="stage" aria-label="Julstrumpor">
@@ -126,29 +152,37 @@ body.kids .card{gap:6px}
 <main class="band" style="padding-top:0">
  <div class="wrap">
   <section class="sum adultonly" id="sum">
-   <div class="stat"><span>Önskningar</span><b id="sN">–</b></div>
-   <div class="stat"><span>Köpt hittills</span><b id="sK">–</b></div>
-   <div class="stat red"><span>Kvar om allt köps</span><b id="sP">–</b></div>
-   <div class="stat"><span>Saknar pris</span><b id="sU">–</b></div>
+   <div class="stat"><span id="l1">Önskningar</span><b id="sN">–</b></div>
+   <div class="stat"><span id="l2">Köpt hittills</span><b id="sK">–</b></div>
+   <div class="stat red"><span id="l3">Kvar om allt köps</span><b id="sP">–</b></div>
+   <div class="stat"><span id="l4">Saknar pris</span><b id="sU">–</b></div>
   </section>
 
   <div class="who adultonly" id="who">
    <label for="me"><b>Jag heter</b></label>
    <input id="me" maxlength="40" placeholder="t.ex. Mormor" autocomplete="given-name">
-   <span class="note">Visas som "Köpt av" när du bockar av något.</span>
+   <span class="note" id="meHint">Behövs när du bockar av något.</span>
    <span class="sp"></span>
-   <button class="ghost" id="cpA" type="button">Kopiera vuxenlänk</button>
-   <button class="ghost" id="cpK" type="button">Kopiera barnlänk</button>
+   <button class="ghost rel-only" id="cpMine" type="button">Kopiera länken</button>
+   <button class="ghost parentonly" id="setBtn" type="button" aria-expanded="false">⚙️ Inställningar</button>
   </div>
 
+  <section class="settings parentonly" id="settings" hidden>
+   <h2 style="margin:0">Inställningar</h2>
+   <h3>Barn</h3>
+   <div id="kidRows"></div>
+   <div class="krow"><input class="kn" id="nkName" maxlength="30" placeholder="Namn"><input class="ka" id="nkAge" inputmode="numeric" placeholder="Ålder"><button class="sm" id="nkAdd" type="button">+ Lägg till barn</button></div>
+   <p class="note">Tar du bort ett barn flyttas dess önskningar till "Oklart". Byter du namn följer önskningarna med.</p>
+   <h3>Länkar</h3>
+   <div class="lrow"><b>Föräldralänk</b><span>Ser allt, även vem som köpt vad. Bara för föräldrarna.</span><button class="sm" data-copy="parent" type="button">Kopiera</button></div>
+   <div class="lrow"><b>Släktlänk</b><span>Köpta saker försvinner. Ingen ser vem som köpt vad – bara sina egna köp.</span><button class="sm" data-copy="family" type="button">Kopiera</button></div>
+   <div class="lrow"><b>Barnlänk</b><span>Bara önskningarna – inga priser eller köp.</span><button class="sm" data-copy="kid" type="button">Kopiera</button></div>
+  </section>
+
   <div class="bar" role="toolbar" aria-label="Filter">
-   <button class="chip" data-k="Alla" aria-pressed="true">Alla</button>
-   <button class="chip" data-k="Theodor" aria-pressed="false">Theodor</button>
-   <button class="chip" data-k="Thilde" aria-pressed="false">Thilde</button>
-   <button class="chip" data-k="Båda" aria-pressed="false">Båda</button>
-   <button class="chip" data-k="Oklart" aria-pressed="false">Oklart</button>
+   <span id="kidChips" class="filt"></span>
    <span class="sp"></span>
-   <span class="adultonly filt">
+   <span class="parentonly filt">
    <button class="chip" data-f="alla" aria-pressed="true">Alla status</button>
    <button class="chip" data-f="ledigt" aria-pressed="false">Ej köpt</button>
    <button class="chip" data-f="kopt" aria-pressed="false">Köpt</button>
@@ -162,27 +196,32 @@ body.kids .card{gap:6px}
   <h2 id="addH">Ny önskan</h2>
   <form id="add" autocomplete="off">
    <label class="wide">Vad önskas?<input id="fName" required maxlength="120" placeholder="t.ex. LEGO Friends 42664"></label>
-   <label>Vem?<select id="fKid"><option>Theodor</option><option>Thilde</option><option>Båda</option><option class="adultonly">Oklart</option></select></label>
+   <label>Vem?<select id="fKid"></select></label>
    <label class="adultonly">Pris (kr)<input id="fPrice" inputmode="decimal" placeholder="valfritt"></label>
    <label class="adultonly">Ålder<input id="fAge" placeholder="t.ex. 7+"></label>
    <button class="go" type="submit">Lägg till</button>
+   <label class="adultonly fpic wide">Bild (valfritt)<input id="fPic" type="file" accept="image/*"></label>
   </form>
  </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" hidden><img alt="" id="lbImg"></div>
 
 <script>
 {
 const SUPA="https://zldqkmixhqeyeqbccwsv.supabase.co",KEY="sb_publishable_KtQJklCpL4bKjJ-6NrdeCQ_Fg35f8hB";
-const AGES={Theodor:8,Thilde:6,"Båda":6};
-const KORD={Theodor:0,Thilde:1,"Båda":2,Oklart:3};
+const PILL=["#2563b8","#c0397f","#1f7a4d","#c2410c","#0e7490","#7a4fc0","#a16207","#be123c"];
+const SOCK=["#d9342b","#c0397f","#2563b8","#1f7a4d","#c2410c","#0e7490","#7a4fc0","#a16207"];
 const ST=[["onskad","Önskad"],["kanske","Kanske"],["kopt","Köpt"],["stryk","Stryk"]];
-const KIDS=["Theodor","Thilde","Båda","Oklart"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kr=n=>Math.round(n).toLocaleString("sv-SE")+" kr";
 const $=id=>document.getElementById(id);
-let items=[],kidF="Alla",stF="alla",seen=new Set(),first=true,adult=false,busy=0;
+let items=[],kidF="Alla",stF="alla",seen=new Set(),first=true,role="kid",busy=0;
+let KIDS=[],CATS=[],kidsKey="",SOCKS=null,familyCode=null;
 const code=(new URLSearchParams(location.hash.slice(1)).get("vuxen")||"").trim()||null;
+let TOKEN="";try{TOKEN=localStorage.getItem("jul-enhet")||""}catch(_){}
+if(!/^[a-z0-9]{24}$/.test(TOKEN)){const a="abcdefghijklmnopqrstuvwxyz0123456789";TOKEN=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>a[b%36]).join("");try{localStorage.setItem("jul-enhet",TOKEN)}catch(_){}}
+const grown=()=>role!=="kid",parent=()=>role==="parent";
 
 /* api */
 async function rpc(fn,args){
@@ -191,11 +230,30 @@ async function rpc(fn,args){
  if(!r.ok){const e=new Error((j&&j.message)||("HTTP "+r.status));e.status=r.status;throw e}
  return j;
 }
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3800)}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),4200)}
 function errText(e){const m=String(e&&e.message||"");
  if(m.startsWith("redan_kopt:"))return "Hoppsan – "+m.slice(11)+" har redan köpt den här!";
- if(m==="listan_full")return "Listan är full.";if(m==="fel_kod")return "Länken saknar rätt familjekod.";
- return "Kunde inte spara – kolla nätet och försök igen."}
+ const map={redan_kopt:"Någon hann köpa den här före dig – listan uppdateras.",listan_full:"Listan är full.",fel_kod:"Länken saknar rätt kod.",
+  ej_behorig:"Det kan bara föräldrarna ändra.",ingen_enhet:"Webbläsaren blockerar lagring – prova en annan webbläsare.",
+  finns_redan:"Det namnet finns redan.",fel_namn:"Ogiltigt namn.",for_manga:"Max 8 barn.",fel_alder:"Åldern måste vara 0–25.",
+  fel_bild:"Det där verkar inte vara en bild.",finns_inte:"Den finns inte längre – listan uppdateras."};
+ return map[m]||"Kunde inte spara – kolla nätet och försök igen."}
+
+/* kids & categories */
+const kidIdx=k=>KIDS.findIndex(x=>x.name===k);
+const pillColor=k=>{const i=kidIdx(k);return i>=0?PILL[i%PILL.length]:(k==="Båda"?"#7a4fc0":"#6b7b74")};
+const catLabel=k=>k==="Båda"?(KIDS.length===2?"Båda":"Gemensam"):k;
+const ageOf=k=>{if(k==="Båda"){const a=KIDS.map(x=>x.age).filter(x=>x!=null);return a.length?Math.min(...a):null}const x=KIDS.find(x=>x.name===k);return x?x.age:null};
+function setKids(list){
+ const key=JSON.stringify(list);if(key===kidsKey)return;kidsKey=key;
+ KIDS=list.filter(k=>!k.special);CATS=list.map(k=>k.name);
+ if(kidF!=="Alla"&&!CATS.includes(kidF))kidF="Alla";
+ $("kidChips").innerHTML=["Alla",...CATS].map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===kidF}">${esc(k==="Alla"?"Alla":catLabel(k))}</button>`).join("");
+ const sel=$("fKid"),prev=sel.value;
+ sel.innerHTML=CATS.filter(k=>grown()||k!=="Oklart").map(k=>`<option value="${esc(k)}">${esc(catLabel(k))}</option>`).join("");
+ if(CATS.includes(prev))sel.value=prev;
+ if(!$("settings").hidden)kidRows();
+}
 
 /* countdown */
 const now=new Date();let xmas=new Date(now.getFullYear(),11,24);
@@ -206,56 +264,118 @@ $("days").textContent=days;$("daysTxt").textContent=days===0?"God jul – det ä
 /* scene */
 const sockPath="M0 0h70v92c0 10 6 16 20 20l18 6c16 5 22 18 18 31-4 14-17 20-33 16L22 152C8 148 0 138 0 122Z";
 function scene(){
- const kids=["Theodor","Thilde"],X=[120,300];
+ const n=Math.max(1,KIDS.length),step=420/n,sc=Math.min(1,step/135);
  const bulbs=Array.from({length:11},(_,i)=>{const x=20+i*48,y=34+Math.sin(i*1.1)*8;const c=["#d9342b","#f2b632","#4fb3e8","#ffffff"][i%4];return `<circle class="bulb" style="animation-delay:${-i*.37}s" cx="${x}" cy="${y+14}" r="6" fill="${c}"/>`}).join("");
- const socks=kids.map((k,i)=>{
-  const mine=items.filter(t=>(t.kid===k)&&t.status!=="stryk"),got=adult?mine.filter(t=>t.status==="kopt").length:0;
-  const f=adult&&mine.length?got/mine.length:0,h=165*f;
-  const nstar=adult?Math.round(f*7):Math.min(7,mine.length);
+ const socks=KIDS.map((kd,i)=>{const k=kd.name;let tot,got;
+  if(role==="adult"&&SOCKS){const s=SOCKS[k]||{n:0,k:0};tot=s.n;got=s.k}
+  else{const mine=items.filter(t=>t.kid===k&&t.status!=="stryk");tot=mine.length;got=parent()?mine.filter(t=>t.status==="kopt").length:0}
+  const prog=grown(),f=prog&&tot?got/tot:0,h=165*f,nstar=prog?Math.round(f*7):Math.min(7,tot);
   const stars=Array.from({length:nstar},(_,j)=>`<path transform="translate(${16+(j%3)*24} ${140-Math.floor(j/3)*26}) scale(.55)" d="M12 0l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L12 18l-7.4 4.3 1.8-8.2L.2 8.5l8.3-.9z" fill="#f2b632"/>`).join("");
-  const label=adult?`${got}/${mine.length}`:`${mine.length}`;
-  const aria=adult?`Visa ${k}s önskningar, ${got} av ${mine.length} köpta`:`Visa ${k}s önskningar, ${mine.length} st`;
-  return `<g transform="translate(${X[i]} 64)"><g class="sock ${i?"b":""}" data-sock="${k}" tabindex="0" role="button" aria-label="${aria}">
+  const label=prog?`${got}/${tot}`:`${tot}`,fs=Math.min(15,Math.floor(15*8/Math.max(8,k.length)));
+  const aria=prog?`Visa ${k}s önskningar, ${got} av ${tot} köpta`:`Visa ${k}s önskningar, ${tot} st`;
+  const x=40+step*i+(step-110*sc)/2;
+  return `<g transform="translate(${x.toFixed(1)} 64) scale(${sc.toFixed(3)})"><g class="sock ${i%2?"b":""}" data-sock="${esc(k)}" tabindex="0" role="button" aria-label="${esc(aria)}">
    <line x1="35" y1="-14" x2="35" y2="0" stroke="#e8e3d6" stroke-width="3"/>
    <defs><clipPath id="c${i}"><path d="${sockPath}"/></clipPath></defs>
-   <path d="${sockPath}" fill="${i?"#c0397f":"#d9342b"}"/>
+   <path d="${sockPath}" fill="${SOCK[i%SOCK.length]}"/>
    <g clip-path="url(#c${i})"><rect x="-10" y="${175-h}" width="150" height="${h+10}" fill="rgba(0,0,0,.22)"/>${stars}</g>
    <rect x="-6" y="-4" width="82" height="30" rx="10" fill="#fff"/>
-   <text x="35" y="17" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="15" fill="#123d2f">${k.toUpperCase()}</text>
+   <text x="35" y="17" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="${fs}" fill="#123d2f">${esc(k.toUpperCase())}</text>
    <text x="35" y="70" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="22" fill="#fff">${label}</text>
   </g></g>`}).join("");
- $("scene").innerHTML=`<path d="M0 34 Q130 66 260 40 T520 36" stroke="#2f7a55" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 34 Q130 66 260 40 T520 36" stroke="#1c5a3d" stroke-width="6" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>${bulbs}${socks}
-  <g transform="translate(468 196)"><rect x="-26" y="0" width="52" height="40" rx="4" fill="#f2b632"/><rect x="-5" y="0" width="10" height="40" fill="#d9342b"/><rect x="-30" y="-10" width="60" height="12" rx="3" fill="#ffd36a"/><path d="M0 -10c-14-16-26-6-14 0M0 -10c14-16 26-6 14 0" stroke="#d9342b" stroke-width="5" fill="none"/></g>`;
+ const gift=KIDS.length<=2?`<g transform="translate(468 196)"><rect x="-26" y="0" width="52" height="40" rx="4" fill="#f2b632"/><rect x="-5" y="0" width="10" height="40" fill="#d9342b"/><rect x="-30" y="-10" width="60" height="12" rx="3" fill="#ffd36a"/><path d="M0 -10c-14-16-26-6-14 0M0 -10c14-16 26-6 14 0" stroke="#d9342b" stroke-width="5" fill="none"/></g>`:"";
+ $("scene").innerHTML=`<path d="M0 34 Q130 66 260 40 T520 36" stroke="#2f7a55" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 34 Q130 66 260 40 T520 36" stroke="#1c5a3d" stroke-width="6" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>${bulbs}${socks}${gift}`;
+}
+
+/* images */
+const imgCache=new Map(),imgWait=new Map();
+function picHtml(t){return t.img?`<button class="pic" data-pic aria-label="Visa bild på ${esc(t.name)}"><img alt="${esc(t.name)}" data-imgid="${esc(t.id)}" data-v="${t.img}"></button>`:""}
+async function getImg(id,v){const k=id+":"+v;if(imgCache.has(k))return imgCache.get(k);if(imgWait.has(k))return imgWait.get(k);
+ const p=rpc("jul_image",{p_id:id}).then(d=>{const ok=typeof d==="string"&&/^data:image\/(jpeg|webp|png);base64,/.test(d)?d:null;imgCache.set(k,ok);imgWait.delete(k);return ok}).catch(()=>{imgWait.delete(k);return null});
+ imgWait.set(k,p);return p}
+async function fill(img){const d=await getImg(img.dataset.imgid,img.dataset.v);if(d&&img.isConnected){img.onload=()=>img.classList.add("ok");img.src=d}}
+const io=(typeof IntersectionObserver==="function")?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fill(e.target)}}),{rootMargin:"400px"}):null;
+function hydrate(){document.querySelectorAll("img[data-imgid]:not([src])").forEach(img=>{const k=img.dataset.imgid+":"+img.dataset.v;
+ if(imgCache.get(k)){img.src=imgCache.get(k);img.classList.add("ok")}else if(io)io.observe(img);else fill(img)})}
+async function shrink(file){
+ let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(_){
+  bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ for(const [max,q] of [[1000,.75],[800,.7],[640,.65],[480,.6]]){
+  const r=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*r);c.height=Math.round(bmp.height*r);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  const d=c.toDataURL("image/jpeg",q);if(d.length<=340000)return d}
+ throw new Error("för_stor")}
+async function setImage(t,file,btn){
+ if(btn)btn.classList.add("busy");let inc=false;
+ try{const d=file?await shrink(file):null;busy++;inc=true;const v=await rpc("jul_set_image",{p_code:code,p_id:t.id,p_data:d});
+  if(d)imgCache.set(t.id+":"+v,d);t.img=v||null;render();toast(d?"Bilden är sparad":"Bilden är borttagen")}
+ catch(e){toast(String(e&&e.message)==="för_stor"?"Bilden gick inte att krympa – prova en annan.":errText(e))}
+ finally{if(btn)btn.classList.remove("busy");if(inc)busy--}
 }
 
 /* render */
-function ageMin(a){const m=/(\d+)\s*\+/.exec(a||"");return m?+m[1]:null}
-function cardAdult(t,fresh){
- const am=ageMin(t.age),warn=am&&AGES[t.kid]&&am>AGES[t.kid]?`<span class="warn">Märkt ${am}+, ${esc(t.kid)} är ${AGES[t.kid]}</span>`:"";
+const ageMin=a=>{const m=/(\d+)\s*\+/.exec(a||"");return m?+m[1]:null};
+function warnHtml(t){const am=ageMin(t.age),ka=ageOf(t.kid);return am&&ka!=null&&am>ka?`<span class="warn">Märkt ${am}+, ${esc(catLabel(t.kid))} är ${ka}</span>`:""}
+const pill=t=>`<button class="kid" style="background:${pillColor(t.kid)}" data-pill="${esc(t.kid)}" title="Visa bara ${esc(catLabel(t.kid))}">${esc(catLabel(t.kid))}</button>`;
+const linkHtml=t=>`${t.deal?`<p class="deal">${esc(t.deal)}</p>`:""}${/^https:\/\//.test(t.url||"")?`<a class="buy" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.shop||"Öppna")} ↗</a>`:""}`;
+function cardParent(t,fresh){
  const bought=t.status==="kopt"?`<span class="bought">Köpt${t.bought_by?" av "+esc(t.bought_by):""}</span>`:"";
  return `<article class="card ${esc(t.status)}${fresh}" data-id="${esc(t.id)}">
   <button class="del" data-del aria-label="Ta bort">×</button>
-  <div class="top"><button class="kid ${esc(t.kid)}" data-pill="${esc(t.kid)}" title="Visa bara ${esc(t.kid)}">${esc(t.kid)}</button>${t.age?`<span class="age">${esc(t.age)}</span>`:""}${t.source==="barn"?`<span class="src">Barnens önskan</span>`:""}${warn}${bought}</div>
-  <h3>${esc(t.name)}</h3>${t.note?`<p class="note">${esc(t.note)}</p>`:""}
-  ${t.deal?`<p class="deal">${esc(t.deal)}</p>`:""}${/^https:\/\//.test(t.url||"")?`<a class="buy" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.shop||"Öppna")} ↗</a>`:""}
-  <div class="foot"><label class="whosel">Vem?<select data-who aria-label="Vem önskar">${KIDS.map(k=>`<option${k===t.kid?" selected":""}>${k}</option>`).join("")}</select></label><label class="price"><input data-price value="${t.price==null?"":esc(String(t.price).replace(".",","))}" placeholder="?" inputmode="decimal" aria-label="Pris"> kr</label>
+  <div class="top">${pill(t)}${t.age?`<span class="age">${esc(t.age)}</span>`:""}${t.source==="barn"?`<span class="src">Barnens önskan</span>`:""}${warnHtml(t)}${bought}</div>
+  ${picHtml(t)}<h3>${esc(t.name)}</h3>${t.note?`<p class="note">${esc(t.note)}</p>`:""}${linkHtml(t)}
+  <div class="imgbtns"><label class="sm" data-up>📷 ${t.img?"Byt bild":"Lägg till bild"}<input type="file" accept="image/*" data-file></label>${t.img?`<button class="sm" data-rmimg type="button">Ta bort bild</button>`:""}</div>
+  <div class="foot"><label class="whosel">Vem?<select data-who aria-label="Vem önskar">${CATS.map(k=>`<option value="${esc(k)}"${k===t.kid?" selected":""}>${esc(catLabel(k))}</option>`).join("")}</select></label><label class="price"><input data-price value="${t.price==null?"":esc(String(t.price).replace(".",","))}" placeholder="?" inputmode="decimal" aria-label="Pris"> kr</label>
   <div class="seg" role="group" aria-label="Status">${ST.map(([s,l])=>`<button data-s="${s}" aria-pressed="${t.status===s}">${l}</button>`).join("")}</div></div>
  </article>`}
+function cardRel(t,fresh){
+ const mine=t.status==="kopt";
+ return `<article class="card ${mine?"kopt":""}${fresh}" data-id="${esc(t.id)}">
+  <div class="top">${pill(t)}${t.age?`<span class="age">${esc(t.age)}</span>`:""}${warnHtml(t)}${mine?`<span class="bought">Du har köpt den</span>`:""}</div>
+  ${picHtml(t)}<h3>${esc(t.name)}</h3>${t.note?`<p class="note">${esc(t.note)}</p>`:""}${linkHtml(t)}
+  <div class="foot">${t.price!=null?`<span class="pricetxt">ca ${kr(t.price)}</span>`:""}
+   ${mine?`<button class="sm undo" data-undo type="button">Ångra köpet</button>`:`<button class="go buyme" data-buy type="button">Jag köper den 🎁</button>`}</div>
+ </article>`}
 function cardKid(t,fresh){
- return `<article class="card${fresh}" data-id="${esc(t.id)}"><div class="top"><button class="kid ${esc(t.kid)}" data-pill="${esc(t.kid)}" title="Visa bara ${esc(t.kid)}">${esc(t.kid)}</button></div><h3>${esc(t.name)}</h3></article>`}
+ return `<article class="card${fresh}" data-id="${esc(t.id)}"><div class="top">${pill(t)}</div>${picHtml(t)}<h3>${esc(t.name)}</h3></article>`}
 function render(){
- const vis=items.filter(t=>(kidF==="Alla"||t.kid===kidF)&&(!adult?true:(stF==="alla"?t.status!=="stryk":stF==="ledigt"?(t.status==="onskad"||t.status==="kanske"):t.status===stF)))
-  .sort((a,b)=>(KORD[a.kid]??9)-(KORD[b.kid]??9)||(a.order??0)-(b.order??0));
- $("list").innerHTML=vis.map(t=>{const fresh=!first&&!seen.has(t.id)?" new":"";return adult?cardAdult(t,fresh):cardKid(t,fresh)}).join("");
- items.forEach(t=>seen.add(t.id));first=false;
+ const ord=k=>{const i=CATS.indexOf(k);return i<0?99:i};
+ const vis=items.filter(t=>(kidF==="Alla"||t.kid===kidF)&&(parent()?(stF==="alla"?t.status!=="stryk":stF==="ledigt"?(t.status==="onskad"||t.status==="kanske"):t.status===stF):true))
+  .sort((a,b)=>ord(a.kid)-ord(b.kid)||(a.order??0)-(b.order??0));
+ const card=parent()?cardParent:role==="adult"?cardRel:cardKid;
+ $("list").innerHTML=vis.map(t=>card(t,!first&&!seen.has(t.id)?" new":"")).join("");
+ items.forEach(t=>seen.add(t.id));first=false;hydrate();
  $("msg").textContent=!items.length?"Listan är tom – lägg till den första önskan nedan.":(!vis.length?"Inget här med det här filtret.":"");
- if(adult){const live=items.filter(t=>t.status!=="stryk");
+ if(parent()){const live=items.filter(t=>t.status!=="stryk");
   $("sN").textContent=live.length;
   $("sK").textContent=kr(live.filter(t=>t.status==="kopt").reduce((s,t)=>s+(t.price||0),0));
   $("sP").textContent=kr(live.filter(t=>t.status!=="kopt").reduce((s,t)=>s+(t.price||0),0));
   $("sU").textContent=live.filter(t=>t.price==null).length}
+ else if(role==="adult"){const left=items.filter(t=>t.status!=="kopt"),mine=items.filter(t=>t.status==="kopt");
+  $("sN").textContent=left.length;$("sK").textContent=mine.length;
+  $("sP").textContent=kr(mine.reduce((s,t)=>s+(t.price||0),0));$("sU").textContent=kr(left.reduce((s,t)=>s+(t.price||0),0))}
  scene();
 }
+
+/* settings */
+function kidRows(){
+ $("kidRows").innerHTML=KIDS.map((k,i)=>`<div class="krow" data-kname="${esc(k.name)}"><span class="dot" style="background:${PILL[i%PILL.length]}"></span>
+  <input class="kn" value="${esc(k.name)}" maxlength="30" aria-label="Namn"><input class="ka" value="${k.age??""}" inputmode="numeric" placeholder="Ålder" aria-label="Ålder">
+  <button class="sm" data-ksave type="button">Spara</button><button class="sm" data-kdel type="button">Ta bort</button></div>`).join("")||`<p class="note">Inga barn ännu.</p>`;
+}
+const parseAge=v=>{v=String(v).trim();if(v==="")return null;const n=parseInt(v,10);return isFinite(n)?n:NaN};
+async function kidCall(fn,args,btn){if(btn)btn.classList.add("busy");busy++;
+ try{const list=await rpc(fn,Object.assign({p_code:code},args));kidsKey="";setKids(list);kidRows();toast("Sparat");}
+ catch(e){toast(errText(e))}finally{busy--;if(btn&&btn.isConnected)btn.classList.remove("busy");load()}}
+$("setBtn").addEventListener("click",()=>{const s=$("settings"),open=s.hidden;s.hidden=!open;$("setBtn").setAttribute("aria-expanded",open);if(open){kidRows();s.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}});
+$("nkAdd").addEventListener("click",e=>{const n=$("nkName").value.trim(),a=parseAge($("nkAge").value);if(!n){$("nkName").focus();return}
+ if(Number.isNaN(a)){toast("Åldern ska vara en siffra.");return}kidCall("jul_kid_save",{p_old:null,p_name:n,p_age:a},e.currentTarget).then(()=>{$("nkName").value="";$("nkAge").value=""})});
+$("kidRows").addEventListener("click",e=>{const row=e.target.closest(".krow");if(!row)return;const old=row.dataset.kname;
+ if(e.target.closest("[data-ksave]")){const n=row.querySelector(".kn").value.trim(),a=parseAge(row.querySelector(".ka").value);
+  if(!n||Number.isNaN(a)){toast("Kolla namn och ålder.");return}kidCall("jul_kid_save",{p_old:old,p_name:n,p_age:a},e.target);return}
+ const d=e.target.closest("[data-kdel]");
+ if(d){if(!d.classList.contains("sure")){d.classList.add("sure");d.textContent="Säker?";setTimeout(()=>{if(d.isConnected){d.classList.remove("sure");d.textContent="Ta bort"}},3000);return}
+  kidCall("jul_kid_delete",{p_name:old},d)}});
 
 /* effects */
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -266,7 +386,7 @@ function burst(el,n=16){
   const a=Math.random()*Math.PI*2,d=50+Math.random()*90;
   s.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d-9}px,${Math.sin(a)*d+30}px) scale(.4) rotate(${a*200}deg)`,opacity:0}],{duration:900+Math.random()*400,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>s.remove()}
 }
-function bumpSock(k){const g=document.querySelector(`[data-sock="${k}"]`);if(!g||calm)return;g.classList.remove("bump");void g.getBBox();g.classList.add("bump");setTimeout(()=>g.classList.remove("bump"),750)}
+function bumpSock(k){const g=[...document.querySelectorAll("[data-sock]")].find(x=>x.dataset.sock===k);if(!g||calm)return;g.classList.remove("bump");void g.getBBox();g.classList.add("bump");setTimeout(()=>g.classList.remove("bump"),750)}
 
 /* snow */
 const cv=$("snow"),cx2=cv.getContext("2d");let W=0,H=0;const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.15+Math.random()*.45,w:Math.random()*6}));
@@ -280,70 +400,95 @@ requestAnimationFrame(tick);
 /* data */
 async function load(){
  if(busy)return;
- try{const r=await rpc("jul_list",{p_code:code});
-  const was=adult;adult=!!r.adult;
-  if(adult!==was||first)setMode();
-  items=(r.items||[]).map(x=>({id:String(x.id),name:String(x.name||""),kid:KIDS.includes(x.kid)?x.kid:"Oklart",price:typeof x.price==="number"?x.price:null,age:x.age?String(x.age):"",note:x.note?String(x.note):"",deal:x.deal?String(x.deal):"",url:x.url?String(x.url):"",shop:x.shop?String(x.shop):"",status:["onskad","kanske","kopt","stryk"].includes(x.status)?x.status:"onskad",bought_by:x.bought_by?String(x.bought_by):"",source:x.source==="barn"?"barn":"vuxen",order:+x.order||0}));
+ try{const r=await rpc("jul_list",{p_code:code,p_token:TOKEN});
+  const was=role;role=["parent","adult"].includes(r.role)?r.role:"kid";
+  SOCKS=r.socks||null;familyCode=r.family_code||familyCode;
+  if(role!==was||first){kidsKey="";setMode()}
+  setKids(Array.isArray(r.kids)?r.kids:[]);
+  items=(r.items||[]).map(x=>({id:String(x.id),name:String(x.name||""),kid:String(x.kid||"Oklart"),price:typeof x.price==="number"?x.price:null,age:x.age?String(x.age):"",note:x.note?String(x.note):"",deal:x.deal?String(x.deal):"",url:x.url?String(x.url):"",shop:x.shop?String(x.shop):"",status:["onskad","kanske","kopt","stryk"].includes(x.status)?x.status:"onskad",bought_by:x.bought_by?String(x.bought_by):"",source:x.source==="barn"?"barn":"vuxen",order:+x.order||0,img:x.img?+x.img:null,mine:!!x.mine}));
   render();
  }catch(e){if(!items.length)$("msg").textContent="Listan går inte att nå just nu – försök igen om en stund."}
 }
 function setMode(){
- document.body.classList.toggle("kids",!adult);
- $("lede").textContent=adult?"Bocka av det du köper så ser resten av familjen det direkt. Barnen ser aldrig vad som är köpt.":"Här är våra önskningar! Klicka på en strumpa för att se en persons lista, eller lägg till en ny önskan längst ner.";
- $("addH").textContent=adult?"Ny önskan":"Önska något mer";
- if(code&&!adult)toast("Länken har inte rätt familjekod – visar barnläget.");
+ document.body.classList.toggle("kids",role==="kid");document.body.classList.toggle("rel",role==="adult");
+ $("lede").textContent=parent()?"Föräldraläge – du ser allt, även vem som köpt vad. Släkten ser bara det som är kvar att köpa."
+  :role==="adult"?"Bocka av det du köper – då försvinner det för alla andra, så ingen köper dubbelt. Ingen i släkten ser vem som köpt vad."
+  :"Här är våra önskningar! Klicka på en strumpa för att se en persons lista, eller lägg till en ny önskan längst ner.";
+ $("addH").textContent=grown()?"Ny önskan":"Önska något mer";
+ $("cpMine").hidden=role!=="adult";
+ const L=parent()?["Önskningar","Köpt hittills","Kvar om allt köps","Saknar pris"]:["Kvar att köpa","Du har köpt","Du har lagt","Kvar om allt köps"];
+ ["l1","l2","l3","l4"].forEach((id,i)=>$(id).textContent=L[i]);
+ if(code&&role==="kid")toast("Länken har inte rätt kod – visar barnläget.");
 }
-async function save(t,patch,btn){
- busy++;try{const r=await rpc("jul_update",{p_code:code,p_id:t.id,p_patch:patch});Object.assign(t,{status:r.status,bought_by:r.bought_by||"",kid:r.kid,price:r.price});render()}
- catch(e){toast(errText(e))}finally{busy--}
- load();
+async function save(t,patch){
+ busy++;try{const r=await rpc("jul_update",{p_code:code,p_id:t.id,p_patch:patch,p_token:TOKEN});Object.assign(t,{status:r.status,bought_by:r.bought_by||"",kid:r.kid,price:r.price,mine:!!r.mine});render();return true}
+ catch(e){toast(errText(e));return false}finally{busy--;load()}
 }
 
 /* events */
-function setKidF(k,scroll){kidF=k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===kidF));render();if(scroll)$("list").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
 const me=$("me");try{me.value=localStorage.getItem("jul-namn")||""}catch(_){}
 me.addEventListener("change",()=>{try{localStorage.setItem("jul-namn",me.value.trim())}catch(_){}});
 const base=location.origin+location.pathname;
-async function copy(txt,what){try{await navigator.clipboard.writeText(txt);toast(what+" kopierad")}catch(_){toast(txt)}}
-$("cpA").addEventListener("click",()=>copy(base+"#vuxen="+encodeURIComponent(code),"Vuxenlänken"));
-$("cpK").addEventListener("click",()=>copy(base,"Barnlänken"));
+async function copy(txt,what){try{await navigator.clipboard.writeText(txt);toast(what+" är kopierad")}catch(_){toast(txt)}}
+$("cpMine").addEventListener("click",()=>copy(base+"#vuxen="+encodeURIComponent(code),"Länken"));
+document.addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(!c)return;const w=c.dataset.copy;
+ if(w==="parent")copy(base+"#vuxen="+encodeURIComponent(code),"Föräldralänken");
+ else if(w==="family"){if(familyCode)copy(base+"#vuxen="+encodeURIComponent(familyCode),"Släktlänken");else toast("Släktlänken saknas.")}
+ else copy(base,"Barnlänken")});
+function needName(){const who=me.value.trim();if(who)return who;toast("Skriv ditt namn högst upp först.");me.focus();me.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});return null}
+function setKidF(k,scroll){kidF=k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===kidF));render();if(scroll)$("list").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
 
 document.addEventListener("click",e=>{
  const chip=e.target.closest(".chip");
- if(chip){if(chip.dataset.k){kidF=chip.dataset.k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b===chip))}
-  else{stF=chip.dataset.f;document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===chip))}render();return}
+ if(chip){if(chip.dataset.k)setKidF(chip.dataset.k,false);
+  else{stF=chip.dataset.f;document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===chip));render()}return}
  const sock=e.target.closest("[data-sock]");
  if(sock){const k=sock.dataset.sock;bumpSock(k);setKidF(kidF===k?"Alla":k,true);return}
- const pill=e.target.closest("[data-pill]");
- if(pill){const k=pill.dataset.pill;setKidF(kidF===k?"Alla":k,true);return}
- if(!adult)return;
+ const pic=e.target.closest("[data-pic]");
+ if(pic){const im=pic.querySelector("img");if(im&&im.src){$("lbImg").src=im.src;$("lbImg").alt=im.alt;$("lb").hidden=false}return}
+ if(e.target.closest("#lb")){$("lb").hidden=true;return}
+ const pl=e.target.closest("[data-pill]");
+ if(pl){const k=pl.dataset.pill;setKidF(kidF===k?"Alla":k,true);return}
+ if(!grown())return;
  const card=e.target.closest(".card");if(!card)return;const id=card.dataset.id,t=items.find(x=>x.id===id);if(!t)return;
+ if(e.target.closest("[data-buy]")){const who=needName();if(!who)return;try{localStorage.setItem("jul-namn",who)}catch(_){}
+  const b=e.target.closest("[data-buy]");burst(b,22);bumpSock(t.kid);
+  save(t,{status:"kopt",bought_by:who}).then(ok=>{if(ok)toast("Toppen! Nu försvinner den för alla andra – bara du ser att du köpt den.")});return}
+ if(e.target.closest("[data-undo]")){save(t,{status:"onskad"}).then(ok=>{if(ok)toast("Ångrat – den syns för alla igen.")});return}
+ if(!parent())return;
  const sb=e.target.closest("[data-s]");
- if(sb&&sb.dataset.s!==t.status){const s=sb.dataset.s,who=me.value.trim();
-  if(s==="kopt"&&!who){toast("Skriv ditt namn högst upp först, så ser andra vem som köpt.");me.focus();me.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});return}
-  if(s==="kopt"){burst(sb,22);bumpSock(t.kid)}
-  try{localStorage.setItem("jul-namn",who)}catch(_){}
-  save(t,s==="kopt"?{status:s,bought_by:who}:{status:s},sb);return}
-  const del=e.target.closest("[data-del]");
+ if(sb&&sb.dataset.s!==t.status){const s=sb.dataset.s;let who="";
+  if(s==="kopt"){who=needName();if(!who)return;try{localStorage.setItem("jul-namn",who)}catch(_){}burst(sb,22);bumpSock(t.kid)}
+  save(t,s==="kopt"?{status:s,bought_by:who}:{status:s});return}
+ const rm=e.target.closest("[data-rmimg]");
+ if(rm){if(!rm.classList.contains("sure")){rm.classList.add("sure");rm.textContent="Säker?";setTimeout(()=>{if(rm.isConnected){rm.classList.remove("sure");rm.textContent="Ta bort bild"}},3000);return}
+  setImage(t,null,rm);return}
+ const del=e.target.closest("[data-del]");
  if(del){if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Ta bort?";setTimeout(()=>{if(del.isConnected){del.classList.remove("sure");del.textContent="×"}},3000);return}
   items=items.filter(x=>x.id!==id);render();busy++;rpc("jul_delete",{p_code:code,p_id:id}).catch(e=>toast(errText(e))).finally(()=>{busy--;load()})}
 });
-document.addEventListener("keydown",e=>{const s=e.target.closest&&e.target.closest("[data-sock]");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lb").hidden){$("lb").hidden=true;return}
+ const s=e.target.closest&&e.target.closest("[data-sock]");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{
+ if(!parent())return;
+ const fi=e.target.closest("[data-file]");
+ if(fi){const t=items.find(x=>x.id===fi.closest(".card").dataset.id);const f=fi.files&&fi.files[0];if(t&&f)setImage(t,f,fi.closest(".sm"));fi.value="";return}
  const w=e.target.closest("[data-who]");
- if(w&&adult){const t=items.find(x=>x.id===w.closest(".card").dataset.id);if(!t||w.value===t.kid)return;const to=w.value;
-  save(t,{kid:to});if(kidF!=="Alla"&&kidF!==to)toast("Flyttad till "+to);return}
- const p=e.target.closest("[data-price]");if(!p||!adult)return;const id=p.closest(".card").dataset.id,t=items.find(x=>x.id===id);
+ if(w){const t=items.find(x=>x.id===w.closest(".card").dataset.id);if(!t||w.value===t.kid)return;const to=w.value;
+  save(t,{kid:to});if(kidF!=="Alla"&&kidF!==to)toast("Flyttad till "+catLabel(to));return}
+ const p=e.target.closest("[data-price]");if(!p)return;const id=p.closest(".card").dataset.id,t=items.find(x=>x.id===id);
  const v=p.value.trim().replace(/\s/g,"").replace(",",".");const n=v===""?null:Number(v);
  if(n!==null&&(!isFinite(n)||n<0)){p.value=t.price??"";return}if(n===t.price)return;save(t,{price:n==null?"":n});
 });
 $("add").addEventListener("submit",async e=>{
  e.preventDefault();const name=$("fName").value.trim();if(!name)return;
- const v=$("fPrice").value.trim().replace(/\s/g,"").replace(",",".");const price=adult&&v&&isFinite(+v)?+v:null;
- const btn=e.submitter||$("add").querySelector(".go");btn.disabled=true;
- try{await rpc("jul_add",{p_name:name,p_kid:$("fKid").value,p_code:code,p_price:price,p_age:adult?($("fAge").value.trim()||null):null});
-  $("add").reset();burst(btn,14);toast(adult?"Tillagd!":"Din önskan är skickad till tomten! 🎅");load()}
- catch(err){toast(errText(err))}finally{btn.disabled=false}
+ const v=$("fPrice").value.trim().replace(/\s/g,"").replace(",",".");const price=grown()&&v&&isFinite(+v)?+v:null;
+ const btn=e.submitter||$("add").querySelector(".go");btn.disabled=true;busy++;
+ try{const nid=await rpc("jul_add",{p_name:name,p_kid:$("fKid").value,p_code:code,p_price:price,p_age:grown()?($("fAge").value.trim()||null):null});
+  const pf=grown()&&$("fPic").files&&$("fPic").files[0];
+  if(pf&&nid){try{const d=await shrink(pf);const ver=await rpc("jul_set_image",{p_code:code,p_id:nid,p_data:d});imgCache.set(nid+":"+ver,d)}catch(_){toast("Önskan sparad, men bilden gick inte att spara.")}}
+  const keep=$("fKid").value;$("add").reset();$("fKid").value=keep;burst(btn,14);toast(grown()?"Tillagd!":"Din önskan är skickad till tomten! 🎅")}
+ catch(err){toast(errText(err))}finally{btn.disabled=false;busy--;load()}
 });
 
 addEventListener("hashchange",()=>location.reload());
