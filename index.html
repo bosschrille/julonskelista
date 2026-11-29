@@ -81,7 +81,7 @@ h3{margin:0;font-size:17px;line-height:1.3}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(5,15,11,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lb[hidden]{display:none}
 .lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-form .fpic{grid-column:1/-1}
+form .fpic,form .flink{grid-column:1/-1}
 .fpic{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
 .fpic input{font:14px Nunito;min-height:44px;padding:8px 0;border:0;background:transparent;color:var(--ink)}
 .whosel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
@@ -119,6 +119,7 @@ body.kids form{grid-template-columns:2fr 1fr auto}
 .bar .filt{display:contents}
 body.kids .adultonly{display:none}
 body.rel .parentonly,body.kids .parentonly{display:none}
+.linkedit{display:flex;gap:6px;flex-wrap:wrap}.linkedit input{flex:1;min-width:180px;font:15px Nunito;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .pricetxt{font-weight:800;font-size:15px}
 .buyme{min-height:42px;font-size:15px;margin-inline-start:auto;padding:0 18px}
 .undo{margin-inline-start:auto}
@@ -199,6 +200,7 @@ body.kids .card{gap:6px}
    <label>Vem?<select id="fKid"></select></label>
    <label class="adultonly">Pris (kr)<input id="fPrice" inputmode="decimal" placeholder="valfritt"></label>
    <label class="adultonly">Ålder<input id="fAge" placeholder="t.ex. 7+"></label>
+   <label class="adultonly wide flink">Länk (valfritt)<input id="fUrl" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Klistra in länk till butiken"></label>
    <button class="go" type="submit">Lägg till</button>
    <label class="adultonly fpic wide">Bild (valfritt)<input id="fPic" type="file" accept="image/*"></label>
   </form>
@@ -313,18 +315,27 @@ async function setImage(t,file,btn){
  finally{if(btn)btn.classList.remove("busy");if(inc)busy--}
 }
 
+/* links */
+function normUrl(v){v=String(v||"").trim();if(!v)return "";
+ let m=v.match(/https?:\/\/[^\s<>"']+/i);let u=m?m[0]:(/^[^\s]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)?"https://"+v:null);
+ if(!u)return null;u=u.replace(/^http:\/\//i,"https://").replace(/[).,!?]+$/,"");
+ try{const x=new URL(u);return x.protocol==="https:"&&u.length<=500?u:null}catch(_){return null}}
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return "Öppna"}};
+let editingLink=null;
+
 /* render */
 const ageMin=a=>{const m=/(\d+)\s*\+/.exec(a||"");return m?+m[1]:null};
 function warnHtml(t){const am=ageMin(t.age),ka=ageOf(t.kid);return am&&ka!=null&&am>ka?`<span class="warn">Märkt ${am}+, ${esc(catLabel(t.kid))} är ${ka}</span>`:""}
 const pill=t=>`<button class="kid" style="background:${pillColor(t.kid)}" data-pill="${esc(t.kid)}" title="Visa bara ${esc(catLabel(t.kid))}">${esc(catLabel(t.kid))}</button>`;
-const linkHtml=t=>`${t.deal?`<p class="deal">${esc(t.deal)}</p>`:""}${/^https:\/\//.test(t.url||"")?`<a class="buy" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.shop||"Öppna")} ↗</a>`:""}`;
+const linkHtml=t=>`${t.deal?`<p class="deal">${esc(t.deal)}</p>`:""}${/^https:\/\//.test(t.url||"")?`<a class="buy" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.shop||hostOf(t.url))} ↗</a>`:""}`;
 function cardParent(t,fresh){
  const bought=t.status==="kopt"?`<span class="bought">Köpt${t.bought_by?" av "+esc(t.bought_by):""}</span>`:"";
  return `<article class="card ${esc(t.status)}${fresh}" data-id="${esc(t.id)}">
   <button class="del" data-del aria-label="Ta bort">×</button>
   <div class="top">${pill(t)}${t.age?`<span class="age">${esc(t.age)}</span>`:""}${t.source==="barn"?`<span class="src">Barnens önskan</span>`:""}${warnHtml(t)}${bought}</div>
   ${picHtml(t)}<h3>${esc(t.name)}</h3>${t.note?`<p class="note">${esc(t.note)}</p>`:""}${linkHtml(t)}
-  <div class="imgbtns"><label class="sm" data-up>📷 ${t.img?"Byt bild":"Lägg till bild"}<input type="file" accept="image/*" data-file></label>${t.img?`<button class="sm" data-rmimg type="button">Ta bort bild</button>`:""}</div>
+  <div class="imgbtns"><label class="sm" data-up>📷 ${t.img?"Byt bild":"Lägg till bild"}<input type="file" accept="image/*" data-file></label>${t.img?`<button class="sm" data-rmimg type="button">Ta bort bild</button>`:""}<button class="sm" data-link type="button">🔗 ${t.url?"Ändra länk":"Lägg till länk"}</button></div>
+  ${editingLink===t.id?`<div class="linkedit"><input data-linkin value="${esc(t.url||"")}" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Klistra in länk"><button class="sm" data-linksave type="button">Spara</button><button class="sm" data-linkcancel type="button">Avbryt</button></div>`:""}
   <div class="foot"><label class="whosel">Vem?<select data-who aria-label="Vem önskar">${CATS.map(k=>`<option value="${esc(k)}"${k===t.kid?" selected":""}>${esc(catLabel(k))}</option>`).join("")}</select></label><label class="price"><input data-price value="${t.price==null?"":esc(String(t.price).replace(".",","))}" placeholder="?" inputmode="decimal" aria-label="Pris"> kr</label>
   <div class="seg" role="group" aria-label="Status">${ST.map(([s,l])=>`<button data-s="${s}" aria-pressed="${t.status===s}">${l}</button>`).join("")}</div></div>
  </article>`}
@@ -400,6 +411,7 @@ requestAnimationFrame(tick);
 /* data */
 async function load(){
  if(busy)return;
+ const ae=document.activeElement;if(ae&&$("list").contains(ae)&&ae.matches("input,select"))return;
  try{const r=await rpc("jul_list",{p_code:code,p_token:TOKEN});
   const was=role;role=["parent","adult"].includes(r.role)?r.role:"kid";
   SOCKS=r.socks||null;familyCode=r.family_code||familyCode;
@@ -421,7 +433,7 @@ function setMode(){
  if(code&&role==="kid")toast("Länken har inte rätt kod – visar barnläget.");
 }
 async function save(t,patch){
- busy++;try{const r=await rpc("jul_update",{p_code:code,p_id:t.id,p_patch:patch,p_token:TOKEN});Object.assign(t,{status:r.status,bought_by:r.bought_by||"",kid:r.kid,price:r.price,mine:!!r.mine});render();return true}
+ busy++;try{const r=await rpc("jul_update",{p_code:code,p_id:t.id,p_patch:patch,p_token:TOKEN});Object.assign(t,{status:r.status,bought_by:r.bought_by||"",kid:r.kid,price:r.price,mine:!!r.mine});if("url" in r){t.url=r.url||"";t.shop=r.shop||""}render();return true}
  catch(e){toast(errText(e));return false}finally{busy--;load()}
 }
 
@@ -460,6 +472,10 @@ document.addEventListener("click",e=>{
  if(sb&&sb.dataset.s!==t.status){const s=sb.dataset.s;let who="";
   if(s==="kopt"){who=needName();if(!who)return;try{localStorage.setItem("jul-namn",who)}catch(_){}burst(sb,22);bumpSock(t.kid)}
   save(t,s==="kopt"?{status:s,bought_by:who}:{status:s});return}
+ if(e.target.closest("[data-link]")){editingLink=editingLink===t.id?null:t.id;render();const i=document.querySelector("[data-linkin]");if(i){i.focus();i.select()}return}
+ if(e.target.closest("[data-linkcancel]")){editingLink=null;render();return}
+ if(e.target.closest("[data-linksave]")){const raw=card.querySelector("[data-linkin]").value,u=normUrl(raw);
+  if(u===null){toast("Det ser inte ut som en webbadress.");return}editingLink=null;save(t,{url:u}).then(ok=>{if(ok)toast(u?"Länken är sparad":"Länken är borttagen")});return}
  const rm=e.target.closest("[data-rmimg]");
  if(rm){if(!rm.classList.contains("sure")){rm.classList.add("sure");rm.textContent="Säker?";setTimeout(()=>{if(rm.isConnected){rm.classList.remove("sure");rm.textContent="Ta bort bild"}},3000);return}
   setImage(t,null,rm);return}
@@ -468,6 +484,7 @@ document.addEventListener("click",e=>{
   items=items.filter(x=>x.id!==id);render();busy++;rpc("jul_delete",{p_code:code,p_id:id}).catch(e=>toast(errText(e))).finally(()=>{busy--;load()})}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lb").hidden){$("lb").hidden=true;return}
+ if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-linkin]")){e.preventDefault();e.target.closest(".card").querySelector("[data-linksave]").click();return}
  const s=e.target.closest&&e.target.closest("[data-sock]");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{
  if(!parent())return;
@@ -483,8 +500,9 @@ document.addEventListener("change",e=>{
 $("add").addEventListener("submit",async e=>{
  e.preventDefault();const name=$("fName").value.trim();if(!name)return;
  const v=$("fPrice").value.trim().replace(/\s/g,"").replace(",",".");const price=grown()&&v&&isFinite(+v)?+v:null;
+ const url=grown()?normUrl($("fUrl").value):"";if(url===null){toast("Länken ser inte ut som en webbadress – kolla den eller lämna tomt.");$("fUrl").focus();return}
  const btn=e.submitter||$("add").querySelector(".go");btn.disabled=true;busy++;
- try{const nid=await rpc("jul_add",{p_name:name,p_kid:$("fKid").value,p_code:code,p_price:price,p_age:grown()?($("fAge").value.trim()||null):null});
+ try{const nid=await rpc("jul_add",{p_name:name,p_kid:$("fKid").value,p_code:code,p_price:price,p_age:grown()?($("fAge").value.trim()||null):null,p_url:url||null});
   const pf=grown()&&$("fPic").files&&$("fPic").files[0];
   if(pf&&nid){try{const d=await shrink(pf);const ver=await rpc("jul_set_image",{p_code:code,p_id:nid,p_data:d});imgCache.set(nid+":"+ver,d)}catch(_){toast("Önskan sparad, men bilden gick inte att spara.")}}
   const keep=$("fKid").value;$("add").reset();$("fKid").value=keep;burst(btn,14);toast(grown()?"Tillagd!":"Din önskan är skickad till tomten! 🎅")}
