@@ -15,7 +15,7 @@ alter table jul.config enable row level security;
 create table if not exists jul.wishes(
   id text primary key default ('w' || substr(md5(random()::text || clock_timestamp()::text), 1, 12)),
   name text not null check (char_length(name) between 1 and 120),
-  kid text not null default 'Oklart' check (kid in ('Teodor','Tilde','Båda','Oklart')),
+  kid text not null default 'Oklart' check (kid in ('Theodor','Thilde','Båda','Oklart')),
   price numeric check (price is null or (price >= 0 and price < 100000)),
   age text check (char_length(age) <= 20),
   note text check (char_length(note) <= 500),
@@ -67,7 +67,7 @@ begin
   if not adult and (select count(*) from jul.wishes where source = 'barn') >= 60 then raise exception 'listan_full'; end if;
   insert into jul.wishes(name, kid, price, age, source)
   values (left(n, 120),
-          case when p_kid in ('Teodor','Tilde','Båda','Oklart') then p_kid else 'Oklart' end,
+          case when p_kid in ('Theodor','Thilde','Båda','Oklart') then p_kid else 'Oklart' end,
           case when adult then p_price end,
           case when adult then left(nullif(btrim(p_age), ''), 20) end,
           case when adult then 'vuxen' else 'barn' end)
@@ -93,7 +93,7 @@ begin
     w.bought_by := case when w.status = 'kopt' then who else null end;
   end if;
   if p_patch ? 'kid' then
-    if p_patch->>'kid' not in ('Teodor','Tilde','Båda','Oklart') then raise exception 'fel_person'; end if;
+    if p_patch->>'kid' not in ('Theodor','Thilde','Båda','Oklart') then raise exception 'fel_person'; end if;
     w.kid := p_patch->>'kid';
   end if;
   if p_patch ? 'price' then w.price := nullif(p_patch->>'price', '')::numeric; end if;
