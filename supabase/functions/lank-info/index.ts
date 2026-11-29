@@ -100,8 +100,14 @@ Deno.serve(async (req) => {
     const page = await fetch(u, { headers: { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "sv-SE,sv;q=0.9,en;q=0.7" }, redirect: "follow", signal: AbortSignal.timeout(9000) });
     const finalHost = new URL(page.url).hostname;
     if (privateHost(finalHost)) return json({ error: "fel_lank" }, 400);
+    const site = finalHost.replace(/^www\./, "");
+    if (!page.ok) return json({ ok: false, status: page.status, site, title: null, price: null, currency: null, image: null });
     const html = (await page.text()).slice(0, 3_000_000);
     const info = extract(html, page.url);
+    // Robotspärrar (Cloudflare m.fl.) ska inte bli ett "namn"
+    if (info.title && /just a moment|attention required|access denied|captcha|are you a robot|verify you are human/i.test(info.title)) {
+      return json({ ok: false, status: 403, site, title: null, price: null, currency: null, image: null });
+    }
     let image: string | null = null;
     if (info.image && info.image.startsWith("https://") && !privateHost(new URL(info.image).hostname)) {
       try {
@@ -113,7 +119,7 @@ Deno.serve(async (req) => {
         }
       } catch { /* ingen bild */ }
     }
-    return json({ ok: page.ok, status: page.status, title: info.title, price: info.price, currency: info.currency, image, site: finalHost.replace(/^www\./, "") });
+    return json({ ok: page.ok, status: page.status, title: info.title, price: info.price, currency: info.currency, image, site });
   } catch (_e) {
     return json({ error: "kunde_inte_hamta" });
   }
