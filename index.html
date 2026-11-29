@@ -212,7 +212,7 @@ function scene(){
   const stars=Array.from({length:nstar},(_,j)=>`<path transform="translate(${16+(j%3)*24} ${140-Math.floor(j/3)*26}) scale(.55)" d="M12 0l3.5 7.6 8.3.9-6.2 5.6 1.8 8.2L12 18l-7.4 4.3 1.8-8.2L.2 8.5l8.3-.9z" fill="#f2b632"/>`).join("");
   const label=adult?`${got}/${mine.length}`:`${mine.length}`;
   const aria=adult?`Visa ${k}s önskningar, ${got} av ${mine.length} köpta`:`Visa ${k}s önskningar, ${mine.length} st`;
-  return `<g class="sock ${i?"b":""}" data-sock="${k}" tabindex="0" role="button" aria-label="${aria}" transform="translate(${X[i]} 64)">
+  return `<g transform="translate(${X[i]} 64)"><g class="sock ${i?"b":""}" data-sock="${k}" tabindex="0" role="button" aria-label="${aria}">
    <line x1="35" y1="-14" x2="35" y2="0" stroke="#e8e3d6" stroke-width="3"/>
    <defs><clipPath id="c${i}"><path d="${sockPath}"/></clipPath></defs>
    <path d="${sockPath}" fill="${i?"#c0397f":"#d9342b"}"/>
@@ -220,7 +220,7 @@ function scene(){
    <rect x="-6" y="-4" width="82" height="30" rx="10" fill="#fff"/>
    <text x="35" y="17" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="15" fill="#123d2f">${k.toUpperCase()}</text>
    <text x="35" y="70" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="22" fill="#fff">${label}</text>
-  </g>`}).join("");
+  </g></g>`}).join("");
  $("scene").innerHTML=`<path d="M0 34 Q130 66 260 40 T520 36" stroke="#2f7a55" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 34 Q130 66 260 40 T520 36" stroke="#1c5a3d" stroke-width="6" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>${bulbs}${socks}
   <g transform="translate(468 196)"><rect x="-26" y="0" width="52" height="40" rx="4" fill="#f2b632"/><rect x="-5" y="0" width="10" height="40" fill="#d9342b"/><rect x="-30" y="-10" width="60" height="12" rx="3" fill="#ffd36a"/><path d="M0 -10c-14-16-26-6-14 0M0 -10c14-16 26-6 14 0" stroke="#d9342b" stroke-width="5" fill="none"/></g>`;
 }
@@ -338,6 +338,7 @@ $("add").addEventListener("submit",async e=>{
  catch(err){toast(errText(err))}finally{btn.disabled=false}
 });
 
+addEventListener("hashchange",()=>location.reload());
 scene();load();
 setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
