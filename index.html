@@ -120,6 +120,16 @@ body.kids form{grid-template-columns:2fr 1fr auto}
 body.kids .adultonly{display:none}
 body.rel .parentonly,body.kids .parentonly{display:none}
 .linkedit{display:flex;gap:6px;flex-wrap:wrap}.linkedit input{flex:1;min-width:180px;font:15px Nunito;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.linkinfo{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.linkinfo[hidden]{display:none}
+.linkinfo img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--chip)}
+.spin{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(5,15,11,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(380px,100%);display:grid;gap:10px;box-shadow:0 14px 40px rgba(0,0,0,.35);margin:0}
+.dlg h3{margin:0;font:800 22px Grandstander,sans-serif}.dlg p{margin:0}
+.dlg input{font:16px Nunito;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.dlgbtns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 .pricetxt{font-weight:800;font-size:15px}
 .buyme{min-height:42px;font-size:15px;margin-inline-start:auto;padding:0 18px}
 .undo{margin-inline-start:auto}
@@ -162,7 +172,7 @@ body.kids .card{gap:6px}
   <div class="who adultonly" id="who">
    <label for="me"><b>Jag heter</b></label>
    <input id="me" maxlength="40" placeholder="t.ex. Mormor" autocomplete="given-name">
-   <span class="note" id="meHint">Behövs när du bockar av något.</span>
+   <span class="note" id="meHint">Föreslås när du bockar av något.</span>
    <span class="sp"></span>
    <button class="ghost rel-only" id="cpMine" type="button">Kopiera länken</button>
    <button class="ghost parentonly" id="setBtn" type="button" aria-expanded="false">⚙️ Inställningar</button>
@@ -201,6 +211,7 @@ body.kids .card{gap:6px}
    <label class="adultonly">Pris (kr)<input id="fPrice" inputmode="decimal" placeholder="valfritt"></label>
    <label class="adultonly">Ålder<input id="fAge" placeholder="t.ex. 7+"></label>
    <label class="adultonly wide flink">Länk (valfritt)<input id="fUrl" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Klistra in länk till butiken"></label>
+   <div class="linkinfo adultonly" id="linkInfo" hidden></div>
    <button class="go" type="submit">Lägg till</button>
    <label class="adultonly fpic wide">Bild (valfritt)<input id="fPic" type="file" accept="image/*"></label>
   </form>
@@ -208,6 +219,14 @@ body.kids .card{gap:6px}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lb" id="lb" hidden><img alt="" id="lbImg"></div>
+<div class="modal" id="whoDlg" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+ <form class="dlg" id="whoForm" autocomplete="off">
+  <h3 id="whoTitle">Vem köper?</h3>
+  <p class="note" id="whoItem"></p>
+  <input id="whoName" maxlength="40" placeholder="Ditt namn, t.ex. Mormor" autocomplete="given-name" aria-label="Ditt namn">
+  <div class="dlgbtns"><button type="button" class="sm" id="whoCancel">Avbryt</button><button type="submit" class="go">Köpt 🎁</button></div>
+ </form>
+</div>
 
 <script>
 {
@@ -321,7 +340,28 @@ function normUrl(v){v=String(v||"").trim();if(!v)return "";
  if(!u)return null;u=u.replace(/^http:\/\//i,"https://").replace(/[).,!?]+$/,"");
  try{const x=new URL(u);return x.protocol==="https:"&&u.length<=500?u:null}catch(_){return null}}
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return "Öppna"}};
-let editingLink=null;
+let editingLink=null,autoImg=null,infoSeq=0;
+async function fetchInfo(url){
+ const r=await fetch(`${SUPA}/functions/v1/lank-info`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({url,code})});
+ const j=await r.json().catch(()=>null);if(!r.ok||!j||j.error)throw new Error((j&&j.error)||"kunde_inte_hamta");return j}
+const sek=i=>i&&typeof i.price==="number"&&(!i.currency||i.currency==="SEK");
+const dataToBlob=d=>fetch(d).then(r=>r.blob());
+function infoBox(html){const b=$("linkInfo");b.hidden=!html;b.innerHTML=html||""}
+async function onFormUrl(){
+ const u=normUrl($("fUrl").value),seq=++infoSeq;autoImg=null;
+ if(!u){infoBox("");return}
+ infoBox(`<span class="spin">❄</span> Hämtar namn, pris och bild från länken…`);
+ try{const i=await fetchInfo(u);if(seq!==infoSeq)return;
+  const got=[];
+  if(i.title&&!$("fName").value.trim()){$("fName").value=i.title;got.push("namn")}
+  if(sek(i)&&!$("fPrice").value.trim()){$("fPrice").value=String(i.price).replace(".",",");got.push("pris")}
+  if(i.image){autoImg=i.image;got.push("bild")}
+  infoBox(got.length?`${i.image?`<img src="${esc(i.image)}" alt="">`:""}<span>Hämtade ${got.join(", ")} från ${esc(i.site||"länken")}. Kolla att det stämmer.</span>${i.image?`<button class="sm" type="button" id="noAuto">Använd inte bilden</button>`:""}`
+   :`<span>Hittade inget automatiskt på ${esc(i.site||"sidan")} – fyll i själv.</span>`)}
+ catch(e){if(seq!==infoSeq)return;infoBox(`<span>Kunde inte läsa sidan automatiskt – fyll i själv.</span>`)}}
+$("fUrl").addEventListener("change",onFormUrl);
+$("fUrl").addEventListener("paste",()=>setTimeout(onFormUrl,0));
+document.addEventListener("click",e=>{if(e.target.id==="noAuto"){autoImg=null;infoBox(`<span>OK, ingen bild.</span>`)}});
 
 /* render */
 const ageMin=a=>{const m=/(\d+)\s*\+/.exec(a||"");return m?+m[1]:null};
@@ -412,6 +452,7 @@ requestAnimationFrame(tick);
 async function load(){
  if(busy)return;
  const ae=document.activeElement;if(ae&&$("list").contains(ae)&&ae.matches("input,select"))return;
+ if(!$("whoDlg").hidden)return;
  try{const r=await rpc("jul_list",{p_code:code,p_token:TOKEN});
   const was=role;role=["parent","adult"].includes(r.role)?r.role:"kid";
   SOCKS=r.socks||null;familyCode=r.family_code||familyCode;
@@ -447,6 +488,17 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if
  if(w==="parent")copy(base+"#vuxen="+encodeURIComponent(code),"Föräldralänken");
  else if(w==="family"){if(familyCode)copy(base+"#vuxen="+encodeURIComponent(familyCode),"Släktlänken");else toast("Släktlänken saknas.")}
  else copy(base,"Barnlänken")});
+function askWho(t){return new Promise(res=>{
+ const d=$("whoDlg");let saved="";try{saved=localStorage.getItem("jul-namn")||""}catch(_){}
+ $("whoItem").textContent=t.name;$("whoName").value=me.value.trim()||saved;d.hidden=false;
+ setTimeout(()=>{$("whoName").focus();$("whoName").select()},30);
+ const done=v=>{d.hidden=true;$("whoForm").onsubmit=null;$("whoCancel").onclick=null;d.onclick=null;
+  if(v){me.value=v;try{localStorage.setItem("jul-namn",v)}catch(_){}}res(v)};
+ $("whoForm").onsubmit=e=>{e.preventDefault();const v=$("whoName").value.trim();if(!v){$("whoName").focus();toast("Skriv ditt namn så vet vi vem som köpt.");return}done(v)};
+ $("whoCancel").onclick=()=>done(null);
+ d.onclick=e=>{if(e.target===d)done(null)};
+})}
+const btnFor=(t,sel,fb)=>document.querySelector(`.card[data-id="${CSS.escape(t.id)}"] ${sel}`)||fb;
 function needName(){const who=me.value.trim();if(who)return who;toast("Skriv ditt namn högst upp först.");me.focus();me.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});return null}
 function setKidF(k,scroll){kidF=k;document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===kidF));render();if(scroll)$("list").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
 
@@ -463,19 +515,26 @@ document.addEventListener("click",e=>{
  if(pl){const k=pl.dataset.pill;setKidF(kidF===k?"Alla":k,true);return}
  if(!grown())return;
  const card=e.target.closest(".card");if(!card)return;const id=card.dataset.id,t=items.find(x=>x.id===id);if(!t)return;
- if(e.target.closest("[data-buy]")){const who=needName();if(!who)return;try{localStorage.setItem("jul-namn",who)}catch(_){}
-  const b=e.target.closest("[data-buy]");burst(b,22);bumpSock(t.kid);
-  save(t,{status:"kopt",bought_by:who}).then(ok=>{if(ok)toast("Toppen! Nu försvinner den för alla andra – bara du ser att du köpt den.")});return}
+ if(e.target.closest("[data-buy]")){const b0=e.target.closest("[data-buy]");
+  askWho(t).then(who=>{if(!who)return;burst(btnFor(t,"[data-buy]",b0),22);bumpSock(t.kid);
+   save(t,{status:"kopt",bought_by:who}).then(ok=>{if(ok)toast(`Tack ${who}! Nu försvinner den för alla andra – bara du ser att du köpt den.`)})});return}
  if(e.target.closest("[data-undo]")){save(t,{status:"onskad"}).then(ok=>{if(ok)toast("Ångrat – den syns för alla igen.")});return}
  if(!parent())return;
  const sb=e.target.closest("[data-s]");
  if(sb&&sb.dataset.s!==t.status){const s=sb.dataset.s;let who="";
-  if(s==="kopt"){who=needName();if(!who)return;try{localStorage.setItem("jul-namn",who)}catch(_){}burst(sb,22);bumpSock(t.kid)}
-  save(t,s==="kopt"?{status:s,bought_by:who}:{status:s});return}
+  if(s==="kopt"){askWho(t).then(w=>{if(!w)return;burst(btnFor(t,'[data-s="kopt"]',sb),22);bumpSock(t.kid);save(t,{status:"kopt",bought_by:w})});return}
+  save(t,{status:s});return}
  if(e.target.closest("[data-link]")){editingLink=editingLink===t.id?null:t.id;render();const i=document.querySelector("[data-linkin]");if(i){i.focus();i.select()}return}
  if(e.target.closest("[data-linkcancel]")){editingLink=null;render();return}
  if(e.target.closest("[data-linksave]")){const raw=card.querySelector("[data-linkin]").value,u=normUrl(raw);
-  if(u===null){toast("Det ser inte ut som en webbadress.");return}editingLink=null;save(t,{url:u}).then(ok=>{if(ok)toast(u?"Länken är sparad":"Länken är borttagen")});return}
+  if(u===null){toast("Det ser inte ut som en webbadress.");return}editingLink=null;save(t,{url:u}).then(async ok=>{if(!ok)return;if(!u){toast("Länken är borttagen");return}
+   if(t.img&&t.price!=null){toast("Länken är sparad");return}
+   toast("Länken är sparad – hämtar info…");
+   try{const i=await fetchInfo(u),got=[];
+    if(t.price==null&&sek(i)){await save(t,{price:i.price});got.push("pris")}
+    if(!t.img&&i.image){await setImage(t,await dataToBlob(i.image),null);got.push("bild")}
+    toast(got.length?`Hämtade ${got.join(" och ")} från länken.`:"Länken är sparad (hittade ingen extra info).")}
+   catch(_){toast("Länken är sparad (kunde inte läsa sidan automatiskt).")}});return}
  const rm=e.target.closest("[data-rmimg]");
  if(rm){if(!rm.classList.contains("sure")){rm.classList.add("sure");rm.textContent="Säker?";setTimeout(()=>{if(rm.isConnected){rm.classList.remove("sure");rm.textContent="Ta bort bild"}},3000);return}
   setImage(t,null,rm);return}
@@ -483,7 +542,8 @@ document.addEventListener("click",e=>{
  if(del){if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="Ta bort?";setTimeout(()=>{if(del.isConnected){del.classList.remove("sure");del.textContent="×"}},3000);return}
   items=items.filter(x=>x.id!==id);render();busy++;rpc("jul_delete",{p_code:code,p_id:id}).catch(e=>toast(errText(e))).finally(()=>{busy--;load()})}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lb").hidden){$("lb").hidden=true;return}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("whoDlg").hidden){$("whoCancel").click();return}
+ if(e.key==="Escape"&&!$("lb").hidden){$("lb").hidden=true;return}
  if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-linkin]")){e.preventDefault();e.target.closest(".card").querySelector("[data-linksave]").click();return}
  const s=e.target.closest&&e.target.closest("[data-sock]");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{
@@ -503,9 +563,10 @@ $("add").addEventListener("submit",async e=>{
  const url=grown()?normUrl($("fUrl").value):"";if(url===null){toast("Länken ser inte ut som en webbadress – kolla den eller lämna tomt.");$("fUrl").focus();return}
  const btn=e.submitter||$("add").querySelector(".go");btn.disabled=true;busy++;
  try{const nid=await rpc("jul_add",{p_name:name,p_kid:$("fKid").value,p_code:code,p_price:price,p_age:grown()?($("fAge").value.trim()||null):null,p_url:url||null});
-  const pf=grown()&&$("fPic").files&&$("fPic").files[0];
+  let pf=grown()&&$("fPic").files&&$("fPic").files[0];
+  if(!pf&&grown()&&autoImg){try{pf=await dataToBlob(autoImg)}catch(_){pf=null}}
   if(pf&&nid){try{const d=await shrink(pf);const ver=await rpc("jul_set_image",{p_code:code,p_id:nid,p_data:d});imgCache.set(nid+":"+ver,d)}catch(_){toast("Önskan sparad, men bilden gick inte att spara.")}}
-  const keep=$("fKid").value;$("add").reset();$("fKid").value=keep;burst(btn,14);toast(grown()?"Tillagd!":"Din önskan är skickad till tomten! 🎅")}
+  const keep=$("fKid").value;$("add").reset();$("fKid").value=keep;autoImg=null;infoSeq++;infoBox("");burst(btn,14);toast(grown()?"Tillagd!":"Din önskan är skickad till tomten! 🎅")}
  catch(err){toast(errText(err))}finally{btn.disabled=false;busy--;load()}
 });
 
